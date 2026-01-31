@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator"
 import { Phone, MapPin, ArrowLeft, Calendar } from 'lucide-react'
 import Link from 'next/link'
 import { SessionList } from "@/components/features/sessions/SessionList"
+import { PaymentList } from "@/components/features/payments/PaymentList"
 
 interface PageProps {
     params: Promise<{ id: string }>
@@ -30,6 +31,14 @@ export default async function PatientDetailsPage({ params }: PageProps) {
         .select('*')
         .eq('patient_id', id)
         .order('scheduled_at', { ascending: false })
+
+
+    // Fetch Payments (Parallel Fetching)
+    const { data: payments } = await supabase
+        .from('payments')
+        .select('*')
+        .eq('patient_id', id)
+        .order('payment_date', { ascending: false })
 
     if (error || !patient) {
         notFound()
@@ -136,8 +145,8 @@ export default async function PatientDetailsPage({ params }: PageProps) {
                             <TabsContent value="payments">
                                 <Card>
                                     <CardHeader><CardTitle>Financial Ledger</CardTitle></CardHeader>
-                                    <CardContent className="text-gray-500 py-8 text-center bg-gray-50/50">
-                                        No transaction records found.
+                                    <CardContent>
+                                        <PaymentList payments={payments || []} />
                                     </CardContent>
                                 </Card>
                             </TabsContent>
